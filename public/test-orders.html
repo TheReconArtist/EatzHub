@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Orders - EatzHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Test de Sistema de Órdenes</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h3 class="text-lg font-semibold mb-4">Controles de Prueba</h3>
+            
+            <div class="space-y-4">
+                <button onclick="testOrderUpdate()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                    Probar Actualización de Orden
+                </button>
+                
+                <button onclick="testSound()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded ml-4">
+                    Probar Sonidos
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Log de Eventos</h3>
+            <div id="event-log" class="space-y-2 max-h-96 overflow-y-auto">
+                <div class="text-gray-500 text-sm">Esperando eventos...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testOrderUpdate() {
+            logEvent("Iniciando prueba de actualización de orden...");
+            
+            fetch("/restaurant/orders/74/status", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: "preparing"
+                })
+            })
+            .then(response => {
+                logEvent("Respuesta HTTP: " + response.status);
+                return response.text();
+            })
+            .then(data => {
+                logEvent("Respuesta: " + data.substring(0, 100) + "...");
+            })
+            .catch(error => {
+                logEvent("Error: " + error.message);
+            });
+        }
+
+        function testSound() {
+            const audio = new Audio("/sounds/notification.mp3");
+            audio.volume = 0.5;
+            audio.play()
+                .then(() => logEvent("Sonido reproducido exitosamente"))
+                .catch(err => logEvent("Error reproduciendo sonido: " + err.message));
+        }
+
+        function logEvent(message) {
+            const logContainer = document.getElementById("event-log");
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const logEntry = document.createElement("div");
+            logEntry.className = "text-sm";
+            logEntry.innerHTML = "<span class=\"text-gray-400\">" + timestamp + "</span> - " + message;
+            
+            if (logContainer.firstChild.textContent === "Esperando eventos...") {
+                logContainer.innerHTML = "";
+            }
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+        }
+    </script>
+</body>
+</html>

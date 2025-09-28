@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+
+class ShipdayWebhookController extends Controller
+{
+    /**
+     * Handle Shipday webhook events
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function handleWebhook(Request $request)
+    {
+        $webhookToken = Setting::get('shipday.webhook_token');
+        $requestToken = $request->header('token');
+        
+        // Validate webhook token if it exists
+        if ($webhookToken && $requestToken !== $webhookToken) {
+            Log::warning('Invalid Shipday webhook token', [
+                'expected' => $webhookToken,
+                'received' => $requestToken
+            ]);
+            
+            return response()->json(['message' => 'Invalid token'], 403);
+        }
+        
+        // Validate webhook payload
+        $validator = Validator::make($request->all(), [
+            'timestamp' => 'required|numeric',
+            'event' => 'required|string',
+            'order_status' => 'required|string',
+            'order.id' => 'required|numeric',
+            'order.order_number' => 'required|string',
+        ]);
+        
+        if ($validator->fails()) {
+            Log::error('Invalid Shipday webhook payload', [
+                'errors' => $validator->errors()->toArray(),
+                'payload' => $request->all()
+            ]);
+            
+            return response()->json(['message' => 'Invalid payload', 'errors' => $validator->errors()], 400);
+        }
+        
+        // Extract data from webhook
+        $shipdayOrderId = $request->input('order.id');
+        $orderNumber = $request->input('order.order_number');
+        $event = $request->input('event');
+        $shipdayStatus = $request->input('order_status');
+        
+        // Find corresponding order in our system
+        $order = Order::where('shipday_order_id', $shipdayOrderId)
+            ->orWhere('order_number', $orderNumber)
+            ->first();
+            
+        if (!$order) {
+            Log::warning('Order not found for Shipday webhook', [
+                'shipday_order_id' => $shipdayOrderId,
+                'order_number' => $orderNumber
+            ]);
+            
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+        
+        Log::info('Processing Shipday webhook', [
+            'order_id' => $order->id,
+            'event' => $event,
+            'status' => $shipdayStatus
+        ]);
+        
+        // Update order with Shipday data
+        $this->updateOrderFromWebhook($order, $request->all());
+        
+        // Update order status based on Shipday status
+        $this->updateOrderStatus($order, $shipdayStatus, $event);
+        
+        return response()->json(['message' => 'Webhook processed successfully']);
+    }
+    
+    /**
+     * Update order details from webhook data
+     *
+     * @param Order $order
+     * @param array $webhookData
+     * @return void
+     */
+    private function updateOrderFromWebhook(Order $order, array $webhookData)
+    {
+        // Store the whole webhook data in shipday_details
+        $order->shipday_details = $webhookData;
+        
+        // Update Shipday-specific fields
+        $order->shipday_order_id = $webhookData['order']['id'] ?? $order->shipday_order_id;
+        $order->shipday_reference = $webhookData['order']['order_number'] ?? $order->shipday_reference;
+        $order->shipday_status = $webhookData['order_status'] ?? $order->shipday_status;
+        
+        // Update carrier information if available
+        if (isset($webhookData['carrier'])) {
+            $order->shipday_carrier_id = $webhookData['carrier']['id'] ?? $order->shipday_carrier_id;
+            $order->shipday_carrier_name = $webhookData['carrier']['name'] ?? $order->shipday_carrier_name;
+        }
+        
+        // Update timing information if available
+        if (isset($webhookData['order']['pickedup_time']) && $webhookData['order']['pickedup_time']) {
+            $timestamp = $webhookData['order']['pickedup_time'] / 1000; // Convert from milliseconds
+            $order->shipday_pickup_time = date('Y-m-d H:i:s', $timestamp);
+        }
+        
+        if (isset($webhookData['order']['delivery_time']) && $webhookData['order']['delivery_time']) {
+            $timestamp = $webhookData['order']['delivery_time'] / 1000; // Convert from milliseconds
+            $order->shipday_delivery_time = date('Y-m-d H:i:s', $timestamp);
+        }
+        
+        // Update delivery fee if available
+        if (isset($webhookData['thirdPartyDeliveryOrder']['thirdPartyFee'])) {
+            $order->shipday_fee = $webhookData['thirdPartyDeliveryOrder']['thirdPartyFee'];
+        }
+        
+        $order->save();
+        
+        Log::info('Updated order from Shipday webhook', [
+            'order_id' => $order->id,
+            'shipday_order_id' => $order->shipday_order_id,
+            'shipday_status' => $order->shipday_status
+        ]);
+    }
+    
+    /**
+     * Update order status based on Shipday status
+     *
+     * @param Order $order
+     * @param string $shipdayStatus
+     * @param string $event
+     * @return void
+     */
+    private function updateOrderStatus(Order $order, string $shipdayStatus, string $event)
+    {
+        // Solo actualizar estado si la sincronización automática está habilitada
+        if (!Setting::get('shipday.auto_sync_status', true)) {
+            Log::info('Shipday status sync disabled, skipping status update', [
+                'order_id' => $order->id
+            ]);
+            return;
+        }
+        
+        // Map Shipday status to our application status
+        $statusMap = [
+            'PICKED_UP' => 'ready_for_pickup',
+            'READY_TO_DELIVER' => 'out_for_delivery',
+            'ALREADY_DELIVERED' => 'delivered',
+            'FAILED_DELIVERY' => 'cancelled',
+            'INCOMPLETE' => 'cancelled',
+        ];
+        
+        // Map events to specific actions
+        switch ($event) {
+            case 'ORDER_COMPLETED':
+                $order->status = 'delivered';
+                $order->delivered_at = now();
+                break;
+                
+            case 'ORDER_FAILED':
+            case 'ORDER_INCOMPLETE':
+                $order->status = 'cancelled';
+                break;
+                
+            case 'ORDER_PIKEDUP':
+                $order->status = 'ready_for_pickup';
+                $order->prepared_at = now();
+                break;
+                
+            case 'ORDER_ONTHEWAY':
+                $order->status = 'out_for_delivery';
+                break;
+                
+            default:
+                // Use status map for other events
+                if (isset($statusMap[$shipdayStatus])) {
+                    $order->status = $statusMap[$shipdayStatus];
+                    
+                    // Set appropriate timestamps
+                    if ($statusMap[$shipdayStatus] === 'delivered') {
+                        $order->delivered_at = now();
+                    } elseif ($statusMap[$shipdayStatus] === 'ready_for_pickup') {
+                        $order->prepared_at = now();
+                    }
+                }
+                break;
+        }
+        
+        $order->save();
+        
+        Log::info('Updated order status from Shipday webhook', [
+            'order_id' => $order->id,
+            'shipday_status' => $shipdayStatus,
+            'event' => $event,
+            'new_status' => $order->status
+        ]);
+    }
+} 

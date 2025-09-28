@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'about_eatzhub' => 'Sobre EatzHub',
+    'our_history' => 'Nuestra Historia',
+    'history_p1' => 'EatzHub nació en 2023 con una misión clara: conectar a las personas con los mejores restaurantes locales a través de una plataforma de entrega de comida fácil de usar. Fundada por un equipo de entusiastas de la tecnología y amantes de la gastronomía, nuestra plataforma se ha convertido rápidamente en un puente entre restaurantes de calidad y clientes exigentes.',
+    'history_p2' => 'Lo que comenzó como una idea para apoyar a los restaurantes locales durante tiempos difíciles se ha transformado en un ecosistema completo que beneficia a restaurantes, repartidores y clientes por igual, creando oportunidades y facilitando experiencias gastronómicas excepcionales.',
+    'our_mission' => 'Nuestra Misión',
+    'mission_text' => 'Facilitar el acceso a comida de calidad a través de tecnología innovadora, apoyando a restaurantes locales y creando oportunidades económicas para repartidores, mientras ofrecemos una experiencia excepcional a nuestros clientes.',
+    'our_vision' => 'Nuestra Visión',
+    'vision_text' => 'Ser la plataforma de entrega de comida líder, reconocida por nuestra innovación tecnológica, excelencia en servicio al cliente y contribución positiva a las comunidades donde operamos.',
+    'our_values' => 'Nuestros Valores',
+    'value_innovation' => 'Innovación continua',
+    'value_service' => 'Excelencia en servicio',
+    'value_transparency' => 'Transparencia',
+    'value_sustainability' => 'Sostenibilidad',
+    'value_commitment' => 'Compromiso comunitario',
+    'our_team' => 'Nuestro Equipo',
+    'contact_us' => 'Contáctanos',
+    'contact_info' => 'Información de Contacto',
+    'send_message' => 'Envíanos un Mensaje',
+    'name' => 'Nombre',
+    'email' => 'Email',
+    'message' => 'Mensaje',
+    'send_message_btn' => 'Enviar Mensaje',
+]; 

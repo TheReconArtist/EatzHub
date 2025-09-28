@@ -1,0 +1,135 @@
+<?php
+
+return [
+    // System Settings
+    'system_settings' => 'System Settings',
+    'main_panel' => 'Main Panel',
+    'general' => 'General',
+    'email' => 'Email',
+    'notifications' => 'Notifications',
+    'appearance' => 'Appearance',
+    'security' => 'Security',
+    'payment' => 'Payment Settings',
+    'location_services' => 'Location Services',
+    'shipday_integration' => 'Shipday Integration',
+    
+    // General Section
+    'general_settings' => 'General Settings',
+    'manage' => 'Manage',
+    'general_settings_desc' => 'General system settings such as site name, currency, timezone, etc.',
+    'site_settings' => 'Site Settings',
+    'site_name' => 'Site Name',
+    'site_name_desc' => 'Name of your site',
+    'currency' => 'Currency',
+    'currency_desc' => 'Default system currency',
+    'currency_symbol' => 'Currency Symbol',
+    'currency_symbol_desc' => 'Symbol for the selected currency',
+    'timezone' => 'Timezone',
+    'timezone_desc' => 'Default timezone',
+    
+    // Email Section
+    'email_settings' => 'Email Settings',
+    'email_settings_desc' => 'Email server configuration and templates',
+    'mail_driver' => 'Mail Driver',
+    'mail_driver_desc' => 'Service for sending emails',
+    'mail_host' => 'SMTP Server',
+    'mail_host_desc' => 'Outgoing mail server',
+    'mail_port' => 'SMTP Port',
+    'mail_port_desc' => 'Mail server port',
+    'mail_username' => 'SMTP Username',
+    'mail_username_desc' => 'Mail server username',
+    'mail_password' => 'SMTP Password',
+    'mail_password_desc' => 'Mail server password',
+    'mail_encryption' => 'SMTP Encryption',
+    'mail_encryption_desc' => 'Encryption type for the mail server',
+    'mail_from_address' => 'From Address',
+    'mail_from_address_desc' => 'Address from which emails will be sent',
+    'mail_from_name' => 'From Name',
+    'mail_from_name_desc' => 'Name that will appear as the sender of emails',
+    'test_email' => 'Test Email',
+    'send_test' => 'Send Test',
+    
+    // Notifications Section
+    'notification_settings' => 'Notification Settings',
+    'notification_settings_desc' => 'Configure notification channels and preferences',
+    'pusher_app_id' => 'Pusher App ID',
+    'pusher_app_id_desc' => 'Your Pusher application ID',
+    'pusher_app_key' => 'Pusher App Key',
+    'pusher_app_key_desc' => 'Your Pusher application public key',
+    'pusher_app_secret' => 'Pusher App Secret',
+    'pusher_app_secret_desc' => 'Your Pusher application secret key',
+    'pusher_app_cluster' => 'Pusher App Cluster',
+    'pusher_app_cluster_desc' => 'Cluster for your Pusher application',
+    'test_notification' => 'Test Notification',
+    'send_test_notification' => 'Send Test Notification',
+    
+    // Appearance Section
+    'appearance_settings' => 'Appearance Settings',
+    'appearance_settings_desc' => 'Customize the look and feel of your application',
+    'primary_color' => 'Primary Color',
+    'primary_color_desc' => 'Main theme color',
+    'secondary_color' => 'Secondary Color',
+    'secondary_color_desc' => 'Secondary theme color',
+    'accent_color' => 'Accent Color',
+    'accent_color_desc' => 'Color for highlighted elements',
+    'background_color' => 'Background Color',
+    'background_color_desc' => 'Main background color',
+    'home_banner' => 'Home Banner',
+    'home_banner_desc' => 'Image for the homepage banner (recommended: 1920x600px)',
+    'footer_text' => 'Footer Text',
+    'footer_text_desc' => 'Text that will appear in the site footer',
+    'interface_customization' => 'Interface Customization',
+    'items_per_page' => 'Items Per Page',
+    'items_per_page_desc' => 'Number of items shown in data tables',
+    
+    // Security Section
+    'security_settings' => 'Security Settings',
+    'security_settings_desc' => 'Configure security settings and access controls',
+    'admin_login_attempts' => 'Admin Login Attempts',
+    'admin_login_attempts_desc' => 'Maximum number of login attempts for administrators',
+    'user_login_attempts' => 'User Login Attempts',
+    'user_login_attempts_desc' => 'Maximum number of login attempts for users',
+    'login_lockout_time' => 'Lockout Time',
+    'login_lockout_time_desc' => 'Time to block after exceeding attempts (minutes)',
+    'password_expires' => 'Password Expiration',
+    'password_expires_desc' => 'Days until password change is requested (0 = never)',
+    'require_2fa_admin' => 'Require 2FA for Administrators',
+    'require_2fa_admin_desc' => 'Require two-factor authentication for administrators',
+    
+    // Location Services Section
+    'location_settings' => 'Location Settings',
+    'location_settings_desc' => 'Configure Google Maps API and geolocation services',
+    'google_maps_api_key' => 'Google Maps API Key',
+    'google_maps_api_key_desc' => 'API key for using Google Maps services',
+    
+    // Shipday Integration
+    'shipday_settings' => 'Shipday Settings',
+    'shipday_settings_desc' => 'Configure Shipday integration for delivery tracking',
+    'shipday_api_key' => 'Shipday API Key',
+    'shipday_api_key_desc' => 'API key for connecting to Shipday services',
+    
+    // Common
+    'save_settings' => 'Save Settings',
+    'settings_saved' => 'Settings saved successfully',
+    'test_sent' => 'Test sent successfully',
+    'test_failed' => 'Failed to send test',
+    'administrate' => 'Administrate',
+    
+    // General Settings Page Content - These were missing!
+    'basic_platform_configuration' => 'Basic Platform Configuration',
+    'platform_configuration_desc' => 'This section allows you to configure general settings that affect the entire platform:',
+    'site_info_settings' => 'Site Information Settings',
+    'site_name_help' => 'Name that will be displayed in the title bar and emails',
+    'timezone_help' => 'All dates and times will be displayed in this timezone',
+    'regional_preferences' => 'Regional Preferences',
+    'default_currency' => 'Default Currency',
+    'currency_help' => 'Currency used to display prices and process payments',
+    'date_format' => 'Date Format',
+    'date_format_help' => 'Date display format throughout the platform',
+    'platform_config_items' => [
+        'site_name_item' => 'Site name that will appear in page titles and emails',
+        'timezone_item' => 'Timezone for correct display of dates and times',
+        'currency_item' => 'Default currency for transactions and prices',
+        'date_format_item' => 'Date format used throughout the platform'
+    ]
+]; 

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'my_orders' => 'Mis Pedidos',
+    'back_to_dashboard' => 'Volver al Panel',
+    'status' => 'Estado',
+    'all_statuses' => 'Todos los Estados',
+    'pending' => 'Pendiente',
+    'processing' => 'En Proceso',
+    'completed' => 'Completado',
+    'cancelled' => 'Cancelado',
+    'date' => 'Fecha',
+    'any_date' => 'Cualquier Fecha',
+    'today' => 'Hoy',
+    'this_week' => 'Esta Semana',
+    'this_month' => 'Este Mes',
+    'last_month' => 'Mes Pasado',
+    'filter' => 'Filtrar',
+    'reset' => 'Restablecer',
+    'order_id' => 'ID Pedido',
+    'restaurant' => 'Restaurante',
+    'total' => 'Total',
+    'actions' => 'Acciones',
+    'view_details' => 'Ver Detalles',
+    'no_orders_matching' => 'No tienes pedidos que coincidan con estos filtros.',
+    'make_new_order' => 'Hacer un Nuevo Pedido',
+]; 

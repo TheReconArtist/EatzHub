@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Session;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetLocale
+{
+    /**
+     * Lista de rutas exentas de prefijo de idioma
+     */
+    protected $exemptPaths = [
+        'api',
+        '_debugbar',
+        '_ignition',
+        'livewire',
+        'storage',
+        'js',
+        'css',
+        'build',
+        'favicon.ico',
+        'robots.txt',
+        'images',
+        'sounds',
+        'merchantapimethoddescription.html'
+    ];
+
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Verificar si la ruta actual está exenta de prefijo de idioma
+        if ($this->isExemptPath($request->path())) {
+            return $next($request);
+        }
+
+        // Obtener los segmentos de la URL
+        $path = trim($request->path(), '/');
+        $segments = explode('/', $path);
+        $firstSegment = $segments[0] ?? '';
+        
+        // Verificar si el primer segmento es un idioma válido
+        if (in_array($firstSegment, ['en', 'es'])) {
+            // La URL ya tiene prefijo de idioma
+            $locale = $firstSegment;
+            Session::put('locale', $locale);
+            App::setLocale($locale);
+        } else {
+            // La URL no tiene prefijo de idioma
+            // Usar el idioma de la sesión o el predeterminado
+            $locale = Session::get('locale', config('app.locale', 'en'));
+            
+            // Asegurarse de que sea un idioma válido
+            if (!in_array($locale, ['en', 'es'])) {
+                $locale = 'en';
+            }
+            
+            Session::put('locale', $locale);
+            App::setLocale($locale);
+            
+            // Redirigir para añadir el prefijo de idioma a la URL
+            if ($request->method() === 'GET' && !$request->ajax() && !$request->wantsJson()) {
+                // Evitar redirección en ciertas rutas
+                if (!in_array($path, ['login', 'register', 'logout']) && 
+                    !str_starts_with($path, 'l/')) {
+                    
+                    return redirect($locale . '/' . $path);
+                }
+            }
+        }
+        
+        return $next($request);
+    }
+    
+    /**
+     * Determinar si una ruta está exenta de prefijo de idioma
+     *
+     * @param string $path
+     * @return bool
+     */
+    protected function isExemptPath(string $path): bool
+    {
+        // Verificar rutas exentas explícitas
+        foreach ($this->exemptPaths as $exemptPath) {
+            if (str_starts_with($path, $exemptPath)) {
+                return true;
+            }
+        }
+        
+        // Verificar extensiones de archivo comunes para recursos estáticos
+        $fileExtensions = ['.js', '.css', '.jpg', '.jpeg', '.png', '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.eot', '.mp3', '.mp4', '.pdf'];
+        foreach ($fileExtensions as $ext) {
+            if (str_ends_with($path, $ext)) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+} 

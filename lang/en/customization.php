@@ -1,0 +1,43 @@
+<?php
+
+return [
+    // Product customization page
+    'customize_product' => 'Customize Product',
+    'back_to_menu' => 'Back to Menu',
+    'customization_info' => 'Here you can configure customization options for this product, such as sizes, additional ingredients, etc.',
+    'product_options' => 'Product Options',
+    'customization_groups' => 'Customization Groups',
+    'configure_options_info' => 'Configure options like sizes, types, etc. for your product.',
+    'add_new_option' => 'Add New Option',
+    'existing_options' => 'Existing Options',
+    'required' => 'Required',
+    'yes' => 'Yes',
+    'no' => 'No',
+    'minimum' => 'Minimum',
+    'maximum' => 'Maximum',
+    'values' => 'Values',
+    'no_options_configured' => 'No options configured for this product.',
+    'configure_ingredient_groups_info' => 'Configure ingredient groups that customers can customize.',
+    'add_new_group' => 'Add New Group',
+    'existing_groups' => 'Existing Groups',
+    'ingredients' => 'Ingredients',
+    'no_customization_groups_configured' => 'No customization groups configured for this product.',
+    
+    // Modal translations
+    'add_new_option_modal' => 'Add New Option',
+    'add_new_group_modal' => 'Add New Group',
+    'name' => 'Name',
+    'description' => 'Description',
+    'is_required' => 'Is required?',
+    'order' => 'Order',
+    'minimum_selections' => 'Minimum selections',
+    'maximum_selections' => 'Maximum selections',
+    'option_values' => 'Option values',
+    'price' => 'Price',
+    'add_value' => 'Add value',
+    'add_ingredient' => 'Add ingredient',
+    'available' => 'Available',
+    'default' => 'Default',
+    'cancel' => 'Cancel',
+    'save' => 'Save',
+]; 

@@ -1,0 +1,52 @@
+<?php
+
+return [
+    // Texto general de autenticación
+    'login' => 'Login',
+    'register' => 'Register',
+    'register_button' => 'Register',
+    'logout' => 'Logout',
+    'email' => 'Email',
+    'password' => 'Password',
+    'confirm_password' => 'Confirm password',
+    'remember_me' => 'Remember me',
+    'forgot_password' => 'Forgot your password?',
+    'reset_password' => 'Reset password',
+    'already_registered' => 'Already registered?',
+    'agree_terms' => 'I agree to the',
+    'terms_link' => 'Terms of Service',
+    
+    // Errores
+    'failed' => 'These credentials do not match our records.',
+    'password_incorrect' => 'The provided password is incorrect.',
+    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    
+    // Registro de restaurante
+    'restaurant_register' => 'Restaurant Registration',
+    'join_restaurant' => 'Join our network of restaurants',
+    'restaurant_name' => 'Restaurant name',
+    'restaurant_name_placeholder' => 'Enter your restaurant name',
+    'owner_name' => 'Owner name',
+    'owner_name_placeholder' => 'Enter owner full name',
+    'email' => 'Email',
+    'email_placeholder' => 'restaurant@example.com',
+    'phone' => 'Phone',
+    'phone_placeholder' => 'Enter phone number',
+    'address' => 'Address',
+    'address_placeholder' => 'Enter restaurant address',
+    'cuisine_type' => 'Cuisine type',
+    'select_cuisine' => 'Select cuisine type',
+    'italian' => 'Italian',
+    'mexican' => 'Mexican',
+    'american' => 'American',
+    'chinese' => 'Chinese',
+    'japanese' => 'Japanese',
+    'mediterranean' => 'Mediterranean',
+    'indian' => 'Indian',
+    'vegetarian' => 'Vegetarian',
+    'other' => 'Other',
+    'restaurant_categories' => 'Restaurant categories',
+    'select_categories' => 'Select categories',
+    'tax_id' => 'Tax ID / Business registration number',
+    'tax_id_placeholder' => 'Enter your Tax ID',
+]; 

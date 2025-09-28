@@ -1,0 +1,775 @@
+<?php
+// No longer using locale prefixes
+$localePrefix = '';
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{{ config('app.name', 'EatzHub') }} - @yield('title', 'Admin Panel')</title>
+
+    <!-- Tailwind CSS - Versión compilada en lugar del CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- DataTables -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.css">
+    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.js"></script>
+    
+    <!-- Alpine.js via CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Estilos personalizados -->
+    @stack('styles')
+    
+    <style>
+        /* Colores personalizados */
+        .bg-primary { background-color: #8cc63f; }
+        .bg-primary-dark { background-color: #75a534; }
+        .text-primary { color: #8cc63f; }
+        .bg-secondary { background-color: #333333; }
+        .hover\:bg-primary-dark:hover { background-color: #75a534; }
+        .hover\:bg-gray-700:hover { background-color: #374151; }
+        .hover\:text-primary:hover { color: #8cc63f; }
+        
+        /* Estilos de barra lateral */
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #4b5563;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-nav-item:hover {
+            background-color: #f3f4f6;
+            color: #8cc63f;
+        }
+        
+        .sidebar-nav-item.active {
+            background-color: #333333;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .sidebar-nav-subitem {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            padding-left: 3rem;
+            color: #4b5563;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-nav-subitem:hover {
+            background-color: #f3f4f6;
+            color: #8cc63f;
+        }
+        
+        .sidebar-nav-subitem.active {
+            background-color: #333333;
+            color: white;
+            font-weight: 500;
+        }
+        
+        /* Corrección para clases dropdown */
+        .sidebar-nav-dropdown-button {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            text-align: left;
+            color: #4b5563;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-nav-dropdown-button:hover {
+            background-color: #f3f4f6;
+            color: #8cc63f;
+        }
+        
+        .sidebar-nav-dropdown-button.active {
+            background-color: #333333;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .sidebar-nav-dropdown-items {
+            margin-top: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+    </style>
+
+    @yield('styles')
+</head>
+<body class="min-h-screen bg-gray-100">
+    <div id="app" class="flex">
+        <!-- Sidebar (visible en escritorio, oculto en móvil) -->
+        <aside x-data="{ open: false }" class="bg-white shadow-lg w-64 fixed inset-y-0 left-0 z-30 transform transition duration-300 lg:translate-x-0 lg:static lg:h-auto"
+               :class="{'translate-x-0': open, '-translate-x-full': !open}">
+            <!-- Logo -->
+            <div class="flex items-center justify-between p-4 border-b">
+                <a href="/admin/dashboard" class="font-bold text-xl flex items-center">
+                    <span class="text-primary">Eatz</span><span class="text-gray-800">Hub</span>
+                    <span class="text-xs text-gray-500 ml-1">Admin</span>
+                </a>
+                <button @click="open = false" class="lg:hidden text-gray-500 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Navegación -->
+            <nav class="mt-5 px-2 py-3 h-full overflow-y-auto">
+                <div class="space-y-1">
+                    <a href="/admin/dashboard" class="sidebar-nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-tachometer-alt w-5 text-center"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <!-- Sección de Restaurantes -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.restaurants*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-store w-5 text-center"></i>
+                            <span>Restaurants</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/restaurants" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurants') && !request()->has('status') ? 'active' : '' }}">
+                                <i class="fas fa-list-ul w-4 text-center"></i>
+                                <span>All Restaurants</span>
+                            </a>
+                            <a href="/admin/restaurants?status=active" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurants') && request()->get('status') == 'active' ? 'active' : '' }}">
+                                <i class="fas fa-check w-4 text-center"></i>
+                                <span>Active Restaurants</span>
+                            </a>
+                            <a href="/admin/restaurants?status=inactive" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurants') && request()->get('status') == 'inactive' ? 'active' : '' }}">
+                                <i class="fas fa-times w-4 text-center"></i>
+                                <span>Inactive Restaurants</span>
+                            </a>
+                            <a href="/admin/restaurants?featured=true" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurants') && request()->get('featured') == 'true' ? 'active' : '' }}">
+                                <i class="fas fa-star w-4 text-center"></i>
+                                <span>Featured Restaurants</span>
+                            </a>
+                            <a href="/admin/restaurants/create" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurants.create') ? 'active' : '' }}">
+                                <i class="fas fa-plus w-4 text-center"></i>
+                                <span>Add Restaurant</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Pedidos -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.orders*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-shopping-bag w-5 text-center"></i>
+                            <span>Orders</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/orders" class="sidebar-nav-subitem {{ request()->routeIs('admin.orders') && !request()->has('status') ? 'active' : '' }}">
+                                <i class="fas fa-list-ul w-4 text-center"></i>
+                                <span>All Orders</span>
+                            </a>
+                            <a href="/admin/orders?status=pending" class="sidebar-nav-subitem {{ request()->routeIs('admin.orders') && request()->get('status') == 'pending' ? 'active' : '' }}">
+                                <i class="fas fa-clock w-4 text-center"></i>
+                                <span>Pending Orders</span>
+                            </a>
+                            <a href="/admin/orders?status=completed" class="sidebar-nav-subitem {{ request()->routeIs('admin.orders') && request()->get('status') == 'completed' ? 'active' : '' }}">
+                                <i class="fas fa-check w-4 text-center"></i>
+                                <span>Completed Orders</span>
+                            </a>
+                            <a href="/admin/orders?status=cancelled" class="sidebar-nav-subitem {{ request()->routeIs('admin.orders') && request()->get('status') == 'cancelled' ? 'active' : '' }}">
+                                <i class="fas fa-times w-4 text-center"></i>
+                                <span>Cancelled Orders</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Comisiones -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.commissions*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-percentage w-5 text-center"></i>
+                            <span>Commissions</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/commissions" class="sidebar-nav-subitem {{ request()->routeIs('admin.commissions.index') ? 'active' : '' }}">
+                                <i class="fas fa-list-ul w-4 text-center"></i>
+                                <span>All Commissions</span>
+                            </a>
+                            <a href="/admin/commissions/create" class="sidebar-nav-subitem {{ request()->routeIs('admin.commissions.create') ? 'active' : '' }}">
+                                <i class="fas fa-plus w-4 text-center"></i>
+                                <span>Add Commission</span>
+                            </a>
+                            <a href="/admin/commissions/override" class="sidebar-nav-subitem {{ request()->routeIs('admin.commissions.override') ? 'active' : '' }}">
+                                <i class="fas fa-edit w-4 text-center"></i>
+                                <span>Override Commission</span>
+                            </a>
+                            <a href="/admin/commissions/history" class="sidebar-nav-subitem {{ request()->routeIs('admin.commissions.history') ? 'active' : '' }}">
+                                <i class="fas fa-history w-4 text-center"></i>
+                                <span>Commission History</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Sellers y Retiros -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.sellers*') || request()->routeIs('admin.withdrawals*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-handshake w-5 text-center"></i>
+                            <span>Sellers & Payments</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/sellers/dashboard" class="sidebar-nav-subitem {{ request()->routeIs('admin.sellers.dashboard') ? 'active' : '' }}">
+                                <i class="fas fa-tachometer-alt w-4 text-center"></i>
+                                <span>Sellers Dashboard</span>
+                            </a>
+                            <a href="/admin/withdrawals" class="sidebar-nav-subitem {{ request()->routeIs('admin.withdrawals.index') ? 'active' : '' }}">
+                                <i class="fas fa-money-bill-wave w-4 text-center"></i>
+                                <span>Manage Withdrawals</span>
+                            </a>
+                            <a href="/admin/withdrawals?status=pending" class="sidebar-nav-subitem {{ request()->routeIs('admin.withdrawals.index') && request()->get('status') == 'pending' ? 'active' : '' }}">
+                                <i class="fas fa-clock w-4 text-center"></i>
+                                <span>Pending Withdrawals</span>
+                            </a>
+                            <a href="/admin/withdrawals/reports/general" class="sidebar-nav-subitem {{ request()->routeIs('admin.withdrawals.reports') ? 'active' : '' }}">
+                                <i class="fas fa-chart-line w-4 text-center"></i>
+                                <span>Payment Reports</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Categorías -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.categories*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-tags w-5 text-center"></i>
+                            <span>Categories</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/categories" class="sidebar-nav-subitem {{ request()->routeIs('admin.categories.index') ? 'active' : '' }}">
+                                <i class="fas fa-list-ul w-4 text-center"></i>
+                                <span>All Categories</span>
+                            </a>
+                            <a href="/admin/categories/create" class="sidebar-nav-subitem {{ request()->routeIs('admin.categories.create') ? 'active' : '' }}">
+                                <i class="fas fa-plus w-4 text-center"></i>
+                                <span>Add Category</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Filter Management -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.restaurant-types*') || request()->routeIs('admin.cuisine-origins*') || request()->routeIs('admin.cuisine-types*') || request()->routeIs('admin.states*') || request()->routeIs('admin.cities*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-filter w-5 text-center"></i>
+                            <span>🎯 Filter Management</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="{{ route('admin.restaurant-types.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.restaurant-types.*') ? 'active' : '' }}">
+                                <i class="fas fa-store w-4 text-center"></i>
+                                <span>🏪 Restaurant Types</span>
+                            </a>
+                            <a href="{{ route('admin.cuisine-origins.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.cuisine-origins.*') ? 'active' : '' }}">
+                                <i class="fas fa-globe w-4 text-center"></i>
+                                <span>🌍 Cuisine Origins</span>
+                            </a>
+                            <a href="{{ route('admin.cuisine-types.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.cuisine-types.*') ? 'active' : '' }}">
+                                <i class="fas fa-utensils w-4 text-center"></i>
+                                <span>🍕 Cuisine Types</span>
+                            </a>
+                            <a href="{{ route('admin.states.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.states.*') ? 'active' : '' }}">
+                                <i class="fas fa-map w-4 text-center"></i>
+                                <span>📍 States</span>
+                            </a>
+                            <a href="{{ route('admin.cities.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.cities.*') ? 'active' : '' }}">
+                                <i class="fas fa-city w-4 text-center"></i>
+                                <span>🏙️ Cities</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de Ofertas Especiales -->
+                    <a href="/admin/special-offers" class="flex items-center p-2 rounded-lg text-white hover:bg-primary-700 {{ Request::routeIs('admin.special-offers.*') ? 'bg-primary-700 font-semibold' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5 2a2 2 0 00-2 2v14l3.5-2 3.5 2 3.5-2 3.5 2V4a2 2 0 00-2-2H5zm4.707 3.707a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L8.414 9H10a3 3 0 013 3v1a1 1 0 102 0v-1a5 5 0 00-5-5H8.414l1.293-1.293z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Special Offers</span>
+                    </a>
+                    
+                    <!-- Sección de Usuarios -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.users*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-users w-5 text-center"></i>
+                            <span>Users</span>
+                            <i class="fas fa-chevron-down ml-auto transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" class="mt-1 space-y-1">
+                            <a href="/admin/users" class="sidebar-nav-subitem {{ request()->routeIs('admin.users') && !request()->has('role') ? 'active' : '' }}">
+                                <i class="fas fa-list-ul w-4 text-center"></i>
+                                <span>All Users</span>
+                            </a>
+                            <a href="/admin/users?role=admin" class="sidebar-nav-subitem {{ request()->routeIs('admin.users') && request()->get('role') == 'admin' ? 'active' : '' }}">
+                                <i class="fas fa-user-shield w-4 text-center"></i>
+                                <span>Administrators</span>
+                            </a>
+                            <a href="/admin/users?role=restaurant" class="sidebar-nav-subitem {{ request()->routeIs('admin.users') && request()->get('role') == 'restaurant' ? 'active' : '' }}">
+                                <i class="fas fa-utensils w-4 text-center"></i>
+                                <span>Restaurants</span>
+                            </a>
+                            <a href="/admin/users?role=customer" class="sidebar-nav-subitem {{ request()->routeIs('admin.users') && request()->get('role') == 'customer' ? 'active' : '' }}">
+                                <i class="fas fa-user w-4 text-center"></i>
+                                <span>Customers</span>
+                            </a>
+                            <a href="/admin/users/create" class="sidebar-nav-subitem {{ request()->routeIs('admin.users.create') ? 'active' : '' }}">
+                                <i class="fas fa-user-plus w-4 text-center"></i>
+                                <span>Add User</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Enlace a Documentación -->
+                    <a href="/admin/documentation" class="sidebar-nav-item {{ request()->is('admin/documentation') ? 'active' : '' }}">
+                        <i class="fas fa-book w-5 text-center"></i>
+                        <span>Documentación</span>
+                    </a>
+                    
+                    <!-- Seguimiento del Proyecto -->
+                    <a href="{{ route('admin.project-tracker') }}" class="sidebar-nav-item {{ request()->is('admin/project-tracker*') ? 'active' : '' }}">
+                        <i class="fas fa-tasks w-5 text-center"></i>
+                        <span>Seguimiento del Proyecto</span>
+                    </a>
+                    
+                    <!-- Sistema de Permisos -->
+                    <div x-data="{ open: {{ request()->routeIs('admin.permissions.*') ? 'true' : 'false' }} }" class="sidebar-nav-dropdown">
+                        <button @click="open = !open" class="sidebar-nav-dropdown-button {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}">
+                            <i class="fas fa-key w-5 text-center"></i>
+                            <span>{{ __('admin.permission_control') }}</span>
+                            <i class="fas fa-chevron-down ml-auto transform transition-transform" :class="{ 'rotate-180': open }"></i>
+                        </button>
+                        <div x-show="open" class="sidebar-nav-dropdown-items">
+                            <a href="{{ route('admin.permissions.index') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.permissions.index') ? 'active' : '' }}">
+                                <i class="fas fa-list w-4 text-center"></i>
+                                <span>{{ __('admin.permissions') }}</span>
+                            </a>
+                            <a href="{{ route('admin.permissions.assign') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.permissions.assign') ? 'active' : '' }}">
+                                <i class="fas fa-user-tag w-4 text-center"></i>
+                                <span>{{ __('admin.assign_to_roles') }}</span>
+                            </a>
+                            <a href="{{ route('admin.permissions.temporary') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.permissions.temporary') ? 'active' : '' }}">
+                                <i class="fas fa-clock w-4 text-center"></i>
+                                <span>{{ __('admin.temporary_permissions') }}</span>
+                            </a>
+                            <a href="{{ route('admin.permissions.temporary.list') }}" class="sidebar-nav-subitem {{ request()->routeIs('admin.permissions.temporary.list') ? 'active' : '' }}">
+                                <i class="fas fa-list-alt w-4 text-center"></i>
+                                <span>{{ __('admin.temporary_list') }}</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Configuraciones del Sistema -->
+                    <div x-data="{ open: {{ request()->is('admin/settings*') ? 'true' : 'false' }} }" class="sidebar-nav-dropdown">
+                        <button @click="open = !open" class="sidebar-nav-dropdown-button {{ request()->is('admin/settings*') ? 'active' : '' }}">
+                            <i class="fas fa-cog w-5 text-center"></i>
+                            <span>{{ __('settings.system_settings') }}</span>
+                            <i class="fas fa-chevron-down ml-auto transform transition-transform" :class="{ 'rotate-180': open }"></i>
+                        </button>
+                        <div x-show="open" class="sidebar-nav-dropdown-items">
+                            <a href="{{ route('admin.settings.index') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings') && !request()->has('group') ? 'active' : '' }}">
+                                <i class="fas fa-home w-4 text-center"></i>
+                                <span>{{ __('settings.main_panel') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'general') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/general') ? 'active' : '' }}">
+                                <i class="fas fa-cogs w-4 text-center"></i>
+                                <span>{{ __('settings.general') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'email') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/email') ? 'active' : '' }}">
+                                <i class="fas fa-envelope w-4 text-center"></i>
+                                <span>{{ __('settings.email') }}</span>
+                            </a>
+                            <a href="{{ route('admin.email-templates.index') }}" class="sidebar-nav-subitem {{ request()->is('admin/email-templates*') ? 'active' : '' }}">
+                                <i class="fas fa-envelope-open-text w-4 text-center"></i>
+                                <span>Email Templates</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'notifications') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/notifications') ? 'active' : '' }}">
+                                <i class="fas fa-bell w-4 text-center"></i>
+                                <span>{{ __('settings.notifications') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'appearance') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/appearance') ? 'active' : '' }}">
+                                <i class="fas fa-paint-brush w-4 text-center"></i>
+                                <span>{{ __('settings.appearance') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'security') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/security') ? 'active' : '' }}">
+                                <i class="fas fa-shield-alt w-4 text-center"></i>
+                                <span>{{ __('settings.security') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'payment') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/payment') ? 'active' : '' }}">
+                                <i class="fas fa-credit-card w-4 text-center"></i>
+                                <span>{{ __('settings.payment') }}</span>
+                            </a>
+                            <a href="{{ route('admin.settings.group', 'location') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/group/location') ? 'active' : '' }}">
+                                <i class="fas fa-map-marker-alt w-4 text-center"></i>
+                                <span>{{ __('settings.location_services') }}</span>
+                            </a>
+                            <a href="{{ route('admin.admin.settings.shipday.index') }}" class="sidebar-nav-subitem {{ request()->is('admin/settings/shipday*') ? 'active' : '' }}">
+                                <i class="fas fa-truck w-4 text-center"></i>
+                                <span>{{ __('settings.shipday_integration') }}</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Fee Management -->
+                    <div x-data="{ open: {{ request()->is('admin/fee-settings*') || request()->is('admin/restaurant-fees*') ? 'true' : 'false' }} }" class="sidebar-nav-dropdown">
+                        <button @click="open = !open" class="sidebar-nav-dropdown-button {{ request()->is('admin/fee-settings*') || request()->is('admin/restaurant-fees*') ? 'active' : '' }}">
+                            <i class="fas fa-calculator w-5 text-center"></i>
+                            <span>Fee Management</span>
+                            <i class="fas fa-chevron-down ml-auto transform transition-transform" :class="{ 'rotate-180': open }"></i>
+                        </button>
+                        <div x-show="open" class="sidebar-nav-dropdown-items">
+                            <a href="{{ route('admin.fee-settings.index') }}" class="sidebar-nav-subitem {{ request()->is('admin/fee-settings*') ? 'active' : '' }}">
+                                <i class="fas fa-cogs w-4 text-center"></i>
+                                <span>Global Settings</span>
+                            </a>
+                            <a href="{{ route('admin.restaurant-fees.index') }}" class="sidebar-nav-subitem {{ request()->is('admin/restaurant-fees*') ? 'active' : '' }}">
+                                <i class="fas fa-building w-4 text-center"></i>
+                                <span>Restaurant Fees</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Comercios -->
+                    <div class="py-2">
+                        <h3 class="text-xs uppercase text-gray-500 font-semibold px-3 mb-2">Merchants</h3>
+                        <a href="/admin/merchants" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('admin.merchants.*') ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mr-3 h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Merchant Management
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-10">
+                    <a href="/home" class="sidebar-nav-item">
+                        <i class="fas fa-globe w-5 text-center"></i>
+                        <span>View Website</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="sidebar-nav-item w-full text-left">
+                            <i class="fas fa-sign-out-alt w-5 text-center"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="flex-1 flex flex-col min-h-screen">
+            <!-- Header para móvil -->
+            <header x-data="{ open: false }" class="bg-white shadow-sm py-3 px-4 flex items-center lg:hidden">
+                <button @click="open = true" class="mr-2 text-gray-600 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <a href="/admin/dashboard" class="font-bold text-xl flex items-center">
+                    <span class="text-primary">Eatz</span><span class="text-gray-800">Hub</span>
+                    <span class="text-xs text-gray-500 ml-1">Admin</span>
+                </a>
+                <div class="ml-auto">
+                    <x-dropdown align="right" width="48">
+                        <x-slot name="trigger">
+                            <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                                <div>{{ Auth::user()->name }}</div>
+
+                                <div class="ml-1">
+                                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                            </button>
+                        </x-slot>
+
+                        <x-slot name="content">
+                            <x-dropdown-link :href="route('profile.edit')">
+                                {{ __('Profile') }}
+                            </x-dropdown-link>
+
+                            <!-- Authentication -->
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <x-dropdown-link href="#" onclick="event.preventDefault(); this.closest('form').submit();">
+                                    {{ __('Log Out') }}
+                                </x-dropdown-link>
+                            </form>
+                        </x-slot>
+                    </x-dropdown>
+                </div>
+            </header>
+
+            <!-- Contenido -->
+            <main class="flex-1 overflow-y-auto py-6 px-4 lg:px-8">
+                @include('partials.alerts')
+                {{ $slot ?? '' }}
+                @yield('content')
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white shadow-inner py-4 px-8 text-center text-gray-500 text-sm">
+                &copy; {{ date('Y') }} EatzHub. All rights reserved.
+            </footer>
+        </div>
+    </div>
+
+    @stack('modals')
+    @stack('scripts')
+
+    <!-- Contenedor de notificaciones -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 w-80"></div>
+    
+    <!-- Pusher -->
+    <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+    <script>
+        // Manejo de notificaciones sin depender de archivos de sonido
+        const audioCache = {};
+        
+        // Función para mostrar notificación
+        function showNotification(data) {
+            console.log('Mostrando notificación:', data);
+            
+            // Crear elemento de notificación
+            const notification = document.createElement('div');
+            notification.className = 'bg-white border border-gray-200 rounded-lg shadow-lg p-4 mb-3 transition-all duration-300 ease-in-out';
+            notification.style.opacity = '0';
+            
+            // Contenido de la notificación
+            notification.innerHTML = `
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 pt-0.5">
+                        <i class="fas fa-bell text-yellow-500 text-xl"></i>
+                    </div>
+                    <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900">${data.title || 'Notificación'}</p>
+                        <p class="mt-1 text-sm text-gray-500">${data.body || 'Mensaje de notificación'}</p>
+                        <p class="mt-1 text-xs text-gray-400">${data.time || new Date().toLocaleTimeString()}</p>
+                    </div>
+                    <div class="ml-4 flex-shrink-0 flex">
+                        <button class="bg-white rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none">
+                            <span class="sr-only">Cerrar</span>
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Añadir al contenedor de notificaciones
+            const container = document.getElementById('notification-container');
+            if (container) {
+                container.appendChild(notification);
+                
+                // Mostrar con animación
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                }, 10);
+                
+                // Configurar botón de cierre
+                const closeButton = notification.querySelector('button');
+                closeButton.addEventListener('click', () => {
+                    closeNotification(notification);
+                });
+                
+                // Cerrar automáticamente después de 5 segundos
+                setTimeout(() => {
+                    closeNotification(notification);
+                }, 5000);
+            } else {
+                console.error('Contenedor de notificaciones no encontrado');
+            }
+        }
+        
+        // Función para cerrar notificación con animación
+        function closeNotification(notification) {
+            notification.style.opacity = '0';
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }
+
+        // Configuración de Pusher
+        const pusherKey = '{{ config("broadcasting.connections.pusher.key") }}';
+        const pusherCluster = '{{ config("broadcasting.connections.pusher.options.cluster") }}';
+        
+        console.log('Configuración Pusher (Admin):', {
+            key: pusherKey,
+            cluster: pusherCluster,
+            authEndpoint: '/broadcasting/auth'
+        });
+        
+        // Solo configurar Pusher si existe una clave válida
+        if (pusherKey && pusherKey !== '' && pusherKey !== 'null') {
+            try {
+                const pusher = new Pusher(pusherKey, {
+                    cluster: pusherCluster || 'mt1',
+                    encrypted: true,
+                    authEndpoint: '/broadcasting/auth'
+                });
+                
+                // Canal público de prueba (todos pueden suscribirse)
+                const testChannel = pusher.subscribe('test-channel');
+                console.log('Suscrito al canal:', 'test-channel');
+                
+                testChannel.bind('test.notification', function(data) {
+                    console.log('Notificación de prueba recibida:', data);
+                    showNotification(data.message);
+                });
+                
+                // Canal de administradores
+                try {
+                    const adminChannel = pusher.subscribe('admin-notifications');
+                    console.log('Suscrito al canal:', 'admin-notifications');
+                    
+                    // Escuchar por nuevos pedidos
+                    adminChannel.bind('order.new', function(data) {
+                        console.log('Nuevo pedido recibido (admin):', data);
+                        showNotification(data.message);
+                    });
+                    
+                    // Escuchar cambios de estado
+                    adminChannel.bind('order.status.changed', function(data) {
+                        console.log('Cambio de estado de pedido (admin):', data);
+                        showNotification(data.message);
+                    });
+                    
+                    // Escuchar cancelaciones
+                    adminChannel.bind('order.cancelled', function(data) {
+                        console.log('Cancelación de pedido (admin):', data);
+                        showNotification(data.message);
+                    });
+                    
+                    console.log('Canal admin-notifications configurado correctamente');
+                    
+                    // Notificación de conexión desactivada - el sistema está activo sin mostrar mensaje constante
+                    // setTimeout(() => {
+                    //     showNotification({
+                    //         title: 'Sistema de notificaciones activo',
+                    //         body: 'El panel de administración está recibiendo notificaciones en tiempo real',
+                    //         time: new Date().toLocaleTimeString(),
+                    //         sound: null
+                    //     });
+                    // }, 1000);
+                } catch (channelError) {
+                    console.error('Error al suscribirse al canal admin-notifications:', channelError);
+                }
+            } catch (e) {
+                console.error('Error al configurar Pusher:', e);
+            }
+        } else {
+            console.warn('Pusher no configurado. Falta clave API o está vacía.');
+            // Notificación de sistema listo desactivada para evitar spam
+            // setTimeout(() => {
+            //     showNotification({
+            //         title: 'Sistema Listo',
+            //         body: 'El sistema está funcionando sin notificaciones en tiempo real',
+            //         time: new Date().toLocaleTimeString(),
+            //         sound: null
+            //     });
+            // }, 2000);
+        }
+        
+        // FUNCIONES DE PRUEBA PARA ADMIN
+        window.testAdminNotifications = function() {
+            console.log('Probando notificaciones de admin...');
+            
+            // Probar notificación de nuevo pedido
+            setTimeout(() => {
+                showNotification({
+                    title: 'Nuevo Pedido en el Sistema',
+                    body: 'Pedido #001 - $45.99 - Restaurante: Pizza Palace',
+                    time: new Date().toLocaleTimeString()
+                });
+            }, 500);
+            
+            // Probar notificación de estado
+            setTimeout(() => {
+                showNotification({
+                    title: 'Pedido Completado',
+                    body: 'El pedido #002 ha sido completado exitosamente',
+                    time: new Date().toLocaleTimeString()
+                });
+            }, 2000);
+            
+            // Probar notificación de cancelación
+            setTimeout(() => {
+                showNotification({
+                    title: 'Pedido Cancelado',
+                    body: 'El pedido #003 ha sido cancelado por el cliente',
+                    time: new Date().toLocaleTimeString()
+                });
+            }, 3500);
+            
+            // Probar notificación de sistema
+            setTimeout(() => {
+                showNotification({
+                    title: 'Notificación del Sistema',
+                    body: 'Nuevo restaurante registrado: Burger House',
+                    time: new Date().toLocaleTimeString()
+                });
+            }, 5000);
+        };
+        
+        // Función para mostrar una notificación manual
+        window.showTestNotification = function(title = 'Prueba', body = 'Esta es una notificación de prueba') {
+            showNotification({
+                title: title,
+                body: body,
+                time: new Date().toLocaleTimeString()
+            });
+        };
+        
+        // Mostrar información de depuración
+        console.log('Sistema de notificaciones Admin cargado.');
+        console.log('Para probar: testAdminNotifications()');
+        console.log('Para notificación simple: showTestNotification("Título", "Mensaje")');
+    </script>
+    
+    <!-- Script para gestionar CSRF -->
+    <script>
+        // Asegurarse de que los formularios siempre tengan un token CSRF válido
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener el token CSRF de la meta tag
+            const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Actualizar el token en todos los formularios de logout
+            const logoutForms = document.querySelectorAll('form[action="{{ route('logout') }}"]');
+            logoutForms.forEach(form => {
+                const csrfInput = form.querySelector('input[name="_token"]');
+                if (csrfInput) {
+                    csrfInput.value = token;
+                }
+            });
+            
+            // Log para depuración
+            console.log('CSRF token actualizado en formularios de logout');
+        });
+    </script>
+</body>
+</html> 

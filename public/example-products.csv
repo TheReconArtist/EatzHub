@@ -1,0 +1,8 @@
+name,description,price,category_id,is_available
+"Margherita Pizza","Classic pizza with tomato sauce, mozzarella, and fresh basil",15.99,1,1
+"Pepperoni Pizza","Pizza with pepperoni, mozzarella, and tomato sauce",17.99,1,1
+"Caesar Salad","Fresh romaine lettuce with Caesar dressing, croutons, and parmesan",12.50,2,1
+"Chicken Burrito","Grilled chicken with rice, beans, and fresh salsa",13.75,3,1
+"Fish Tacos","Fresh fish with cabbage slaw and chipotle sauce",14.25,3,1
+"Chocolate Cake","Rich chocolate cake with chocolate frosting",8.99,4,1
+"Tiramisu","Classic Italian dessert with coffee and mascarpone",9.50,4,1 

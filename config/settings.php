@@ -1,0 +1,360 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Configuración del Sistema EatzHub
+    |--------------------------------------------------------------------------
+    |
+    | Este archivo contiene las configuraciones predeterminadas del sistema.
+    | Estas serán cargadas en la base de datos en la migración inicial.
+    |
+    */
+
+    // Configuraciones Generales
+    'general' => [
+        'site_name' => [
+            'name' => 'Nombre del Sitio',
+            'description' => 'Nombre principal del sitio web',
+            'type' => 'text',
+            'value' => 'EatzHub',
+            'order' => 1,
+            'is_public' => true,
+        ],
+        'site_description' => [
+            'name' => 'Descripción del Sitio',
+            'description' => 'Breve descripción del sitio para SEO',
+            'type' => 'textarea',
+            'value' => 'Plataforma de entrega de comida en línea',
+            'order' => 2,
+            'is_public' => true,
+        ],
+        'site_logo' => [
+            'name' => 'Logo del Sitio',
+            'description' => 'Logo principal del sitio (recomendado: 200x60px)',
+            'type' => 'file',
+            'value' => null,
+            'order' => 3,
+            'is_public' => true,
+        ],
+        'favicon' => [
+            'name' => 'Favicon',
+            'description' => 'Ícono pequeño para la pestaña del navegador (recomendado: 32x32px)',
+            'type' => 'file',
+            'value' => null,
+            'order' => 4,
+            'is_public' => true,
+        ],
+        'admin_email' => [
+            'name' => 'Email de Administración',
+            'description' => 'Email principal para notificaciones del sistema',
+            'type' => 'email',
+            'value' => 'admin@eatzhub.com',
+            'order' => 5,
+            'is_public' => false,
+        ],
+        'currency' => [
+            'name' => 'Moneda',
+            'description' => 'Moneda predeterminada del sistema',
+            'type' => 'select',
+            'value' => 'USD',
+            'options' => 'USD,EUR,GBP,MXN',
+            'order' => 6,
+            'is_public' => true,
+        ],
+        'service_fee_rate' => [
+            'name' => 'Service Fee Rate (%)',
+            'description' => 'Percentage charged to customers for platform usage (your earnings)',
+            'type' => 'number',
+            'value' => '15.00',
+            'order' => 7,
+            'is_public' => false,
+        ],
+        'currency_symbol' => [
+            'name' => 'Símbolo de Moneda',
+            'description' => 'Símbolo para la moneda seleccionada',
+            'type' => 'text',
+            'value' => '$',
+            'order' => 7,
+            'is_public' => true,
+        ],
+        'timezone' => [
+            'name' => 'Zona Horaria',
+            'description' => 'Zona horaria predeterminada',
+            'type' => 'select',
+            'options' => [
+                'America/Mexico_City' => 'America/Mexico_City',
+                'America/Bogota' => 'America/Bogota',
+                'America/New_York' => 'America/New_York',
+                'Europe/Madrid' => 'Europe/Madrid',
+                'UTC' => 'UTC',
+            ],
+            'value' => 'America/New_York',
+            'order' => 8,
+            'is_public' => true,
+        ],
+    ],
+
+    // Configuraciones de Correo Electrónico
+    'email' => [
+        'mail_driver' => [
+            'name' => 'Driver de Correo',
+            'description' => 'Servicio para envío de correos',
+            'type' => 'select',
+            'options' => ['smtp', 'sendmail', 'mailgun', 'ses', 'postmark', 'log', 'array'],
+            'value' => 'smtp',
+            'order' => 1,
+            'is_public' => false,
+        ],
+        'mail_host' => [
+            'name' => 'Servidor SMTP',
+            'description' => 'Servidor de correo saliente',
+            'type' => 'text',
+            'value' => 'smtp.mailtrap.io',
+            'order' => 2,
+            'is_public' => false,
+        ],
+        'mail_port' => [
+            'name' => 'Puerto SMTP',
+            'description' => 'Puerto del servidor de correo',
+            'type' => 'number',
+            'value' => '2525',
+            'order' => 3,
+            'is_public' => false,
+        ],
+        'mail_username' => [
+            'name' => 'Usuario SMTP',
+            'description' => 'Nombre de usuario del servidor de correo',
+            'type' => 'text',
+            'value' => null,
+            'order' => 4,
+            'is_public' => false,
+            'encrypted' => true,
+        ],
+        'mail_password' => [
+            'name' => 'Contraseña SMTP',
+            'description' => 'Contraseña del servidor de correo',
+            'type' => 'password',
+            'value' => null,
+            'order' => 5,
+            'is_public' => false,
+            'encrypted' => true,
+        ],
+        'mail_encryption' => [
+            'name' => 'Encriptación SMTP',
+            'description' => 'Tipo de encriptación para el servidor de correo',
+            'type' => 'select',
+            'options' => ['tls', 'ssl', null],
+            'value' => 'tls',
+            'order' => 6,
+            'is_public' => false,
+        ],
+        'mail_from_address' => [
+            'name' => 'Dirección de Correo Remitente',
+            'description' => 'Dirección desde la que se enviarán los correos',
+            'type' => 'email',
+            'value' => 'info@eatzhub.com',
+            'order' => 7,
+            'is_public' => false,
+        ],
+        'mail_from_name' => [
+            'name' => 'Nombre del Remitente',
+            'description' => 'Nombre que aparecerá como remitente de los correos',
+            'type' => 'text',
+            'value' => 'EatzHub',
+            'order' => 8,
+            'is_public' => false,
+        ],
+    ],
+
+    // Configuraciones de Notificaciones
+    'notifications' => [
+        'pusher_app_id' => [
+            'name' => 'Pusher App ID',
+            'description' => 'ID de la aplicación en Pusher',
+            'type' => 'text',
+            'value' => null,
+            'order' => 1,
+            'is_public' => false,
+            'encrypted' => true,
+        ],
+        'pusher_app_key' => [
+            'name' => 'Pusher App Key',
+            'description' => 'Clave pública de la aplicación en Pusher',
+            'type' => 'text',
+            'value' => null,
+            'order' => 2,
+            'is_public' => false,
+            'encrypted' => true,
+        ],
+        'pusher_app_secret' => [
+            'name' => 'Pusher App Secret',
+            'description' => 'Clave secreta de la aplicación en Pusher',
+            'type' => 'text',
+            'value' => null,
+            'order' => 3,
+            'is_public' => false,
+            'encrypted' => true,
+        ],
+        'pusher_app_cluster' => [
+            'name' => 'Pusher App Cluster',
+            'description' => 'Cluster de la aplicación en Pusher',
+            'type' => 'select',
+            'options' => ['mt1', 'eu', 'ap1', 'ap2', 'us2', 'us3', 'sa1'],
+            'value' => 'sa1',
+            'order' => 4,
+            'is_public' => false,
+        ],
+        'notification_sound' => [
+            'name' => 'Sonido de Notificación',
+            'description' => 'Sonido que se reproducirá al recibir una notificación',
+            'type' => 'select',
+            'options' => [
+                'notification.mp3' => 'Estándar',
+                'bell.mp3' => 'Campana',
+                'alert.mp3' => 'Alerta',
+                'ding.mp3' => 'Ding',
+                'none' => 'Sin sonido'
+            ],
+            'value' => 'notification.mp3',
+            'order' => 5,
+            'is_public' => true,
+        ],
+        'admin_notifications' => [
+            'name' => 'Notificaciones para Administrador',
+            'description' => 'Tipos de notificaciones que recibirá el administrador',
+            'type' => 'json',
+            'value' => json_encode([
+                'new_order' => true,
+                'new_restaurant' => true,
+                'new_user' => true,
+                'payment_received' => true,
+                'order_cancelled' => true,
+            ]),
+            'order' => 6,
+            'is_public' => false,
+        ],
+        'restaurant_notifications' => [
+            'name' => 'Notificaciones para Restaurantes',
+            'description' => 'Tipos de notificaciones que recibirán los restaurantes',
+            'type' => 'json',
+            'value' => json_encode([
+                'new_order' => true,
+                'order_cancelled' => true,
+                'review_received' => true,
+                'commission_paid' => true,
+            ]),
+            'order' => 7,
+            'is_public' => false,
+        ],
+        'customer_notifications' => [
+            'name' => 'Notificaciones para Clientes',
+            'description' => 'Tipos de notificaciones que recibirán los clientes',
+            'type' => 'json',
+            'value' => json_encode([
+                'order_status_update' => true,
+                'order_delivered' => true,
+                'special_offers' => true,
+                'coupon_received' => true,
+            ]),
+            'order' => 8,
+            'is_public' => true,
+        ],
+    ],
+
+    // Configuraciones de Apariencia
+    'appearance' => [
+        'primary_color' => [
+            'name' => 'Color Primario',
+            'description' => 'Color principal del tema',
+            'type' => 'color',
+            'value' => '#3490dc',
+            'order' => 1,
+            'is_public' => true,
+        ],
+        'secondary_color' => [
+            'name' => 'Color Secundario',
+            'description' => 'Color secundario del tema',
+            'type' => 'color',
+            'value' => '#38c172',
+            'order' => 2,
+            'is_public' => true,
+        ],
+        'accent_color' => [
+            'name' => 'Color de Acento',
+            'description' => 'Color para elementos destacados',
+            'type' => 'color',
+            'value' => '#f6993f',
+            'order' => 3,
+            'is_public' => true,
+        ],
+        'background_color' => [
+            'name' => 'Color de Fondo',
+            'description' => 'Color de fondo principal',
+            'type' => 'color',
+            'value' => '#f8fafc',
+            'order' => 4,
+            'is_public' => true,
+        ],
+        'home_banner' => [
+            'name' => 'Banner Principal',
+            'description' => 'Imagen para el banner de la página principal (recomendado: 1920x600px)',
+            'type' => 'file',
+            'value' => null,
+            'order' => 5,
+            'is_public' => true,
+        ],
+        'footer_text' => [
+            'name' => 'Texto del Pie de Página',
+            'description' => 'Texto que aparecerá en el pie de página del sitio',
+            'type' => 'textarea',
+            'value' => '© 2024 EatzHub. Todos los derechos reservados.',
+            'order' => 6,
+            'is_public' => true,
+        ],
+    ],
+
+    // Configuraciones de Seguridad
+    'security' => [
+        'admin_login_attempts' => [
+            'name' => 'Intentos de Inicio de Sesión (Admin)',
+            'description' => 'Número máximo de intentos de inicio de sesión para administradores',
+            'type' => 'number',
+            'value' => '5',
+            'order' => 1,
+            'is_public' => false,
+        ],
+        'user_login_attempts' => [
+            'name' => 'Intentos de Inicio de Sesión (Usuario)',
+            'description' => 'Número máximo de intentos de inicio de sesión para usuarios',
+            'type' => 'number',
+            'value' => '5',
+            'order' => 2,
+            'is_public' => false,
+        ],
+        'login_lockout_time' => [
+            'name' => 'Tiempo de Bloqueo',
+            'description' => 'Tiempo de bloqueo después de exceder los intentos (minutos)',
+            'type' => 'number',
+            'value' => '10',
+            'order' => 3,
+            'is_public' => false,
+        ],
+        'password_expires' => [
+            'name' => 'Expiración de Contraseña',
+            'description' => 'Días hasta que se solicite cambio de contraseña (0 = nunca)',
+            'type' => 'number',
+            'value' => '0',
+            'order' => 4,
+            'is_public' => false,
+        ],
+        'require_2fa_admin' => [
+            'name' => 'Requerir 2FA para Administradores',
+            'description' => 'Requerir autenticación de dos factores para administradores',
+            'type' => 'boolean',
+            'value' => '0',
+            'order' => 5,
+            'is_public' => false,
+        ],
+    ]
+]; 

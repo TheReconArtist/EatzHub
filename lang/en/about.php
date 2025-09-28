@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'about_eatzhub' => 'About EatzHub',
+    'our_history' => 'Our History',
+    'history_p1' => 'EatzHub was born in 2023 with a clear mission: to connect people with the best local restaurants through an easy-to-use food delivery platform. Founded by a team of technology enthusiasts and food lovers, our platform has quickly become a bridge between quality restaurants and demanding customers.',
+    'history_p2' => 'What began as an idea to support local restaurants during difficult times has transformed into a complete ecosystem that benefits restaurants, delivery drivers, and customers alike, creating opportunities and facilitating exceptional dining experiences.',
+    'our_mission' => 'Our Mission',
+    'mission_text' => 'To facilitate access to quality food through innovative technology, supporting local restaurants and creating economic opportunities for delivery drivers, while offering an exceptional experience to our customers.',
+    'our_vision' => 'Our Vision',
+    'vision_text' => 'To be the leading food delivery platform, recognized for our technological innovation, excellence in customer service, and positive contribution to the communities where we operate.',
+    'our_values' => 'Our Values',
+    'value_innovation' => 'Continuous innovation',
+    'value_service' => 'Service excellence',
+    'value_transparency' => 'Transparency',
+    'value_sustainability' => 'Sustainability',
+    'value_commitment' => 'Community commitment',
+    'our_team' => 'Our Team',
+    'contact_us' => 'Contact Us',
+    'contact_info' => 'Contact Information',
+    'send_message' => 'Send Us a Message',
+    'name' => 'Name',
+    'email' => 'Email',
+    'message' => 'Message',
+    'send_message_btn' => 'Send Message',
+]; 

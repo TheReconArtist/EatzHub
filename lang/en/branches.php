@@ -1,0 +1,81 @@
+<?php
+
+return [
+    // Main branches page
+    'branch_management' => 'Branch Management',
+    'add_new_branch' => 'Add New Branch',
+    'branches_of' => 'Branches of',
+    'manage_all_locations' => 'Manage all your restaurant locations from here.',
+    'branch_credentials' => 'Credentials for the new branch:',
+    'save_credentials' => 'Save these credentials. They will not be shown again.',
+    
+    // Common fields
+    'name' => 'Name',
+    'address' => 'Address',
+    'phone' => 'Phone',
+    'email' => 'Email',
+    'state' => 'State',
+    'products' => 'Products',
+    'actions' => 'Actions',
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'branch_name' => 'Branch Name',
+    'latitude' => 'Latitude',
+    'longitude' => 'Longitude',
+    'city' => 'City',
+    'state_province' => 'State/Province',
+    'zip_code' => 'ZIP Code',
+    'description' => 'Description',
+    'logo' => 'Logo',
+    
+    // Create branch
+    'create_new_branch' => 'Create New Branch',
+    'branch_information' => 'Branch Information',
+    'complete_information' => 'Complete the information to create a new branch of',
+    'provide_complete_address' => 'Provide a complete and exact address. Coordinates will be detected automatically.',
+    'detect_current_location' => 'Detect my current location',
+    'use_current_location' => 'Use your device\'s current location to set exact coordinates.',
+    'location_note' => 'Each branch must have its own location. If you leave the latitude and longitude fields empty, they will be obtained automatically based on the address.',
+    'allowed_formats' => 'Allowed formats: JPG, PNG. Maximum size: 2MB.',
+    'create_independent_user' => 'Create independent user for this branch',
+    'independent_user_note' => 'If you check this option, a new user will be created so this branch can access independently.',
+    'create_branch' => 'Create Branch',
+    'cancel' => 'Cancel',
+    
+    // Show branch
+    'branch_details' => 'Branch Details',
+    'has_own_user' => 'Has Own User',
+    'yes' => 'Yes',
+    'no' => 'No',
+    'no_description_available' => 'No description available.',
+    'edit' => 'Edit',
+    'sync_products' => 'Sync Products',
+    'delete' => 'Delete',
+    'branch_products' => 'Branch Products',
+    'total' => 'Total',
+    'add_product' => 'Add Product',
+    'product' => 'Product',
+    'category' => 'Category',
+    'price' => 'Price',
+    'available' => 'Available',
+    'not_available' => 'Not Available',
+    'view_details' => 'View Details',
+    'customize' => 'Customize',
+    'discount' => '(Discount)',
+    'no_category' => 'No category',
+    'no_products_for_branch' => 'No products registered for this branch.',
+    
+    // Edit branch
+    'edit_branch' => 'Edit Branch',
+    'update_branch_information' => 'Update branch information',
+    'current_logo' => 'Current logo',
+    'leave_blank_logo' => 'Leave blank to keep current logo.',
+    'branch_active' => 'Branch Active',
+    'inactive_branch_note' => 'An inactive branch will not appear in searches and cannot receive orders.',
+    'update_branch' => 'Update Branch',
+    
+    // Confirmations and messages
+    'confirm_sync_products' => 'Are you sure you want to sync products? This will replace all current products of the branch.',
+    'confirm_delete_branch' => 'Are you sure you want to delete this branch? This action cannot be undone.',
+    'no_branches_registered' => 'No branches registered. Add your first branch!',
+]; 

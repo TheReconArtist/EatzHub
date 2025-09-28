@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test - Crear Orden Pendiente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Test - Crear Orden Pendiente de Aprobación</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h3 class="text-lg font-semibold mb-4">Crear Nueva Orden</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Restaurant ID</label>
+                    <input type="number" id="restaurant_id" value="1" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">User ID (Cliente)</label>
+                    <input type="number" id="user_id" value="1" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipo de Entrega</label>
+                    <select id="delivery_type" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                        <option value="pickup">Pickup</option>
+                        <option value="delivery">Delivery</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dirección de Entrega (solo si es delivery)</label>
+                    <input type="text" id="delivery_address" placeholder="123 Main St, City" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Notas del Cliente</label>
+                    <textarea id="notes" placeholder="Instrucciones especiales..." class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" rows="3"></textarea>
+                </div>
+                
+                <button onclick="createTestOrder()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                    Crear Orden de Prueba
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Log de Eventos</h3>
+            <div id="event-log" class="space-y-2 max-h-96 overflow-y-auto">
+                <div class="text-gray-500 text-sm">Esperando eventos...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createTestOrder() {
+            const orderData = {
+                restaurant_id: parseInt(document.getElementById('restaurant_id').value),
+                user_id: parseInt(document.getElementById('user_id').value),
+                delivery_type: document.getElementById('delivery_type').value,
+                delivery_address: document.getElementById('delivery_address').value,
+                notes: document.getElementById('notes').value,
+                status: 'awaiting_approval',
+                subtotal: 15.99,
+                tax_amount: 1.28,
+                platform_fee: 0.48,
+                delivery_fee: document.getElementById('delivery_type').value === 'delivery' ? 5.00 : 0.00,
+                total_amount: document.getElementById('delivery_type').value === 'delivery' ? 22.75 : 17.75,
+                payment_status: 'pending',
+                payment_authorized: false
+            };
+            
+            logEvent("Creando orden de prueba...");
+            
+            // Simular llamada a API para crear orden
+            fetch('/api/test/create-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'test'
+                },
+                body: JSON.stringify(orderData)
+            })
+            .then(response => {
+                logEvent("Respuesta HTTP: " + response.status);
+                return response.text();
+            })
+            .then(data => {
+                logEvent("Respuesta: " + data.substring(0, 200) + "...");
+                
+                if (data.includes('success')) {
+                    logEvent("✅ Orden creada exitosamente");
+                    logEvent("🔗 Ve a /restaurant/live-orders para ver la orden");
+                } else {
+                    logEvent("❌ Error creando orden");
+                }
+            })
+            .catch(error => {
+                logEvent("Error: " + error.message);
+            });
+        }
+
+        function logEvent(message) {
+            const logContainer = document.getElementById("event-log");
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const logEntry = document.createElement("div");
+            logEntry.className = "text-sm";
+            logEntry.innerHTML = "<span class=\"text-gray-400\">" + timestamp + "</span> - " + message;
+            
+            if (logContainer.firstChild.textContent === "Esperando eventos...") {
+                logContainer.innerHTML = "";
+            }
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+        }
+
+        // Crear orden automáticamente al cargar la página para pruebas rápidas
+        document.addEventListener('DOMContentLoaded', function() {
+            logEvent("Página cargada. Puedes crear una orden de prueba.");
+        });
+    </script>
+</body>
+</html> 

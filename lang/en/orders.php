@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'my_orders' => 'My Orders',
+    'back_to_dashboard' => 'Back to Dashboard',
+    'status' => 'Status',
+    'all_statuses' => 'All Statuses',
+    'pending' => 'Pending',
+    'processing' => 'Processing',
+    'completed' => 'Completed',
+    'cancelled' => 'Cancelled',
+    'date' => 'Date',
+    'any_date' => 'Any Date',
+    'today' => 'Today',
+    'this_week' => 'This Week',
+    'this_month' => 'This Month',
+    'last_month' => 'Last Month',
+    'filter' => 'Filter',
+    'reset' => 'Reset',
+    'order_id' => 'Order ID',
+    'restaurant' => 'Restaurant',
+    'total' => 'Total',
+    'actions' => 'Actions',
+    'view_details' => 'View Details',
+    'no_orders_matching' => 'You have no orders matching these filters.',
+    'make_new_order' => 'Make a New Order',
+]; 
